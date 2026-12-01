@@ -1,104 +1,72 @@
-<img width="253" height="326" alt="image" src="https://github.com/user-attachments/assets/fcedf95a-6689-4679-874b-8ae29a4d552c" />
-
-
-
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=transparent&height=280&section=header&text=Foad%20Teymoori&fontSize=95&fontColor=ffffff&fontAlignY=45&animation=twinkling&stroke=7B2FFF&strokeWidth=3&fontAlign=50&desc=Full%20Stack%20Developer%20%7C%20AI%20Engineer%20%7C%20Software%20Developer&descSize=20&descAlignY=68&descColor=C8B8FF&descAlign=50" width="100%"/>
+# 🧮 ماشین‌حساب دسکتاپ
 
-<br/>
-
-<br/>
-
-<h3>ماشین‌حساب دسکتاپ </h3>
+### محاسبه‌های روزمره، ساده و سریع — با یک رابط کاربری جمع‌وجور برای ویندوز
 
 <p>
-
+  <img src="https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 10 and 11" />
+  <img src="https://img.shields.io/badge/.NET%20Framework-4.8-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" alt=".NET Framework 4.8" />
+  <img src="https://img.shields.io/badge/C%23-Windows%20Forms-239120?style=for-the-badge&logo=csharp&logoColor=white" alt="C# Windows Forms" />
 </p>
 
-<br/>
+<p>
+  <img src="https://github.com/user-attachments/assets/fcedf95a-6689-4679-874b-8ae29a4d552c" width="253" alt="تصویر محیط ماشین‌حساب دسکتاپ" />
+</p>
 
-<img src="https://img.shields.io/badge/.NET%20Framework-4.8-512BD4?style=for-the-badge&logo=.net&logoColor=white" />
-<img src="https://img.shields.io/badge/C%23-Windows%20Forms-239120?style=for-the-badge&logo=csharp&logoColor=white" />
-<img src="https://img.shields.io/badge/Platform-Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white" />
-
-<br/><br/>
+<sub>یک محاسبه‌ی کوچک، یک لبخند بزرگ! ✨</sub>
 
 </div>
 
 ---
 
-## `01` |  
+## 👋 درباره‌ی پروژه
 
-**پروژه ما * یک ماشین‌حساب برای ویندوز است و صرفا جنبه اموزشی داره و چهار عمل اصلی رو انجام میده همراه با چند قابلیت جالب  
+این پروژه یک ماشین‌حساب دسکتاپ برای ویندوز است که با **C#، Windows Forms و .NET Framework 4.8** ساخته شده. هدفش انجام سریع محاسبات روزمره و تمرین ساخت رابط کاربری و منطق یک برنامه‌ی دسکتاپ است.
 
+## ✨ امکانات
 
+| قابلیت | توضیح |
+|:--|:--|
+| ➕ عملیات پایه | جمع، تفریق، ضرب و تقسیم |
+| 🔗 محاسبه‌ی زنجیره‌ای | ادامه‌ی محاسبه با چند عملگر پشت سر هم |
+| 💯 درصد و تغییر علامت | محاسبه‌ی درصد و مثبت/منفی کردن عدد |
+| ⌫ اصلاح ورودی | پاک کردن آخرین رقم یا شروع دوباره با `AC` |
+| 🌗 تم روشن و تیره | تغییر ظاهر برنامه با دکمه‌ی بالای ماشین‌حساب |
+| ⌨️ صفحه‌کلید | انجام محاسبه بدون نیاز به کلیک روی دکمه‌ها |
+| 🛡️ مدیریت خطا | نمایش پیام مناسب برای تقسیم بر صفر و سرریز عددی |
+| 🎨 رابط کاربری مینیمال | دکمه‌های خوانا، گوشه‌های گرد و رنگ تأکیدی شاد |
 
-> 
----
+## ⌨️ میان‌برهای صفحه‌کلید
 
-## `02` |  
-
-| قابلیت | توضیحات |
-|:---|:---|
-| `Arithmetic` | انجام چهار عمل اصلی ریاضی |
-| `Chained Operations` | پشتیبانی از محاسبات زنجیره‌ای |
-| `Percentage` | محاسبه درصد |
-| `Sign Toggle` | تغییر علامت عدد |
-| `Backspace` | حذف آخرین رقم واردشده |
-| `Error Handling` | مدیریت تقسیم بر صفر و خطاهای عددی |
-| `Theme Switch` | تغییر لحظه‌ای بین تم تیره و روشن |
-| `Keyboard Support` | کنترل برنامه با صفحه‌کلید |
-| `Minimal UI` | رابط کاربری ساده، خوانا و مدرن |
-
----
-
-## `03` | Keyboard Shortcuts
-
-| Key | Action |
-|:---:|:---|
-| `0 – 9` | وارد کردن اعداد |
-| `+` `-` | جمع و تفریق |
-| `*` `/` | ضرب و تقسیم |
-| `Enter` | محاسبه نتیجه |
+| کلید | عملکرد |
+|:--:|:--|
+| `0` تا `9` | وارد کردن رقم |
+| `+`، `-`، `*`، `/` | انتخاب عملگر |
+| `Enter` | محاسبه‌ی نتیجه |
+| `.` | وارد کردن ممیز |
 | `Backspace` | حذف آخرین رقم |
 | `Esc` | پاک کردن محاسبه |
-| `.` | وارد کردن عدد اعشاری |
+
+## 🚀 اجرا
+
+1. فایل پروژه‌ی `WindowsFormsApplication2.csproj` را در Visual Studio باز کنید.
+2. مطمئن شوید **.NET Framework 4.8 Developer Pack** نصب است.
+3. پروژه را Build کنید و سپس اجرا کنید.
+
+## 🧪 یک تست سریع
+
+```text
+12 + 8 = 20
+20 × 3 = 60
+```
+
+> نکته‌ی دوستانه: ماشین‌حساب با تقسیم بر صفر کنار نمی‌آید؛ خوشبختانه قبل از خراب شدن حال‌وهوای محاسبه، به شما خبر می‌دهد. 😄
 
 ---
-
-## `04` | Interface
 
 <div align="center">
 
-<!-- Replace this section with your calculator screenshot -->
-
-<img src="assets/screenshot.png" width="85%" alt="LimeCalc Desktop Calculator Screenshot" />
-
-<sub>Application Interface</sub>
+ساخته‌شده برای محاسبه‌های روزمره و یادگیری برنامه‌نویسی دسکتاپ 💚
 
 </div>
-
----
-
-## `05` | پیش نیاز ها
-
-- **Operating System:** Windows 10 / Windows 11
-- **Framework:** .NET Framework 4.8
-- **IDE:** Visual Studio
-
----
-
-## `06` | اجرای نرم افزار
-
-
-
-1. پروژه را در Visual Studio باز کنید.
-2. از نصب بودن .NET Framework 4.8 اطمینان حاصل کنید.
-3. پروژه را Build کنید.
-4. برنامه را اجرا کنید.
-
-
-<p align="center">
-  <img src="https://github.com/Daxxtropezz/daxxtropezz/blob/main/assets/images/divider.svg" alt="Divider" />
-</p>
