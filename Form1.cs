@@ -1,555 +1,448 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
+using System;
 using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Drawing.Drawing2D;
+using System.Globalization;
 using System.Windows.Forms;
 
 namespace WindowsFormsApplication2
 {
     public partial class Form1 : Form
     {
+        private readonly Color darkBackground = Color.FromArgb(18, 25, 34);
+        private readonly Color lightBackground = Color.FromArgb(244, 242, 235);
+        private readonly Color accent = Color.FromArgb(190, 245, 100);
+        private readonly Color darkSurface = Color.FromArgb(29, 39, 50);
+        private readonly Color lightSurface = Color.FromArgb(255, 255, 252);
+        private readonly Color darkMuted = Color.FromArgb(143, 157, 170);
+        private readonly Color lightMuted = Color.FromArgb(119, 124, 120);
+
+        private Label expressionLabel;
+        private Label displayLabel;
+        private Label brandLabel;
+        private RoundButton themeButton;
+        private TableLayoutPanel keypad;
+        private bool isDark = true;
+        private string currentEntry = "0";
+        private decimal storedValue;
+        private string pendingOperator = string.Empty;
+        private bool startNewEntry = true;
+
         public Form1()
         {
             InitializeComponent();
+            BuildInterface();
+            ApplyTheme();
+        }
+
+        private void BuildInterface()
+        {
+            SuspendLayout();
+            Text = "NOVA · ماشین حساب";
+            StartPosition = FormStartPosition.CenterScreen;
+            ClientSize = new Size(390, 650);
+            MinimumSize = new Size(350, 600);
+            MaximumSize = new Size(430, 760);
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            MaximizeBox = false;
+            KeyPreview = true;
+            Font = new Font("Segoe UI", 10F, FontStyle.Regular);
+            RightToLeft = RightToLeft.No;
+            KeyDown += Form1_KeyDown;
+
+            TableLayoutPanel root = new TableLayoutPanel();
+            root.Dock = DockStyle.Fill;
+            root.Padding = new Padding(20, 16, 20, 18);
+            root.ColumnCount = 1;
+            root.RowCount = 3;
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 62F));
+            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 152F));
+            root.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            Controls.Add(root);
+
+            Panel header = new Panel();
+            header.Dock = DockStyle.Fill;
+            brandLabel = new Label();
+            brandLabel.Text = "NOVA  /  حسابگر روزمره";
+            brandLabel.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            brandLabel.AutoSize = true;
+            brandLabel.Location = new Point(2, 15);
+            header.Controls.Add(brandLabel);
+
+            themeButton = new RoundButton("◐", "utility");
+            themeButton.Size = new Size(42, 42);
+            themeButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            themeButton.Location = new Point(Width - 105, 5);
+            themeButton.Click += delegate { isDark = !isDark; ApplyTheme(); };
+            header.Resize += delegate { themeButton.Location = new Point(header.ClientSize.Width - 44, 5); };
+            header.Controls.Add(themeButton);
+            root.Controls.Add(header, 0, 0);
+
+            Panel displayPanel = new Panel();
+            displayPanel.Dock = DockStyle.Fill;
+            displayPanel.Padding = new Padding(16, 12, 16, 12);
+            displayPanel.Paint += DisplayPanel_Paint;
+            expressionLabel = new Label();
+            expressionLabel.Text = "یک محاسبه‌ی تازه";
+            expressionLabel.Dock = DockStyle.Top;
+            expressionLabel.Height = 30;
+            expressionLabel.TextAlign = ContentAlignment.MiddleRight;
+            expressionLabel.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
+            displayPanel.Controls.Add(expressionLabel);
+
+            displayLabel = new Label();
+            displayLabel.Text = "0";
+            displayLabel.Dock = DockStyle.Fill;
+            displayLabel.TextAlign = ContentAlignment.BottomRight;
+            displayLabel.Font = new Font("Segoe UI", 34F, FontStyle.Bold);
+            displayLabel.AutoEllipsis = true;
+            displayPanel.Controls.Add(displayLabel);
+            root.Controls.Add(displayPanel, 0, 1);
+
+            keypad = new TableLayoutPanel();
+            keypad.Dock = DockStyle.Fill;
+            keypad.Padding = new Padding(0, 14, 0, 0);
+            keypad.ColumnCount = 4;
+            keypad.RowCount = 5;
+            for (int column = 0; column < 4; column++)
+                keypad.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            for (int row = 0; row < 5; row++)
+                keypad.RowStyles.Add(new RowStyle(SizeType.Percent, 20F));
+
+            AddKey("AC", 0, 0, "utility", ClearAll);
+            AddKey("±", 1, 0, "utility", ToggleSign);
+            AddKey("%", 2, 0, "utility", ApplyPercent);
+            AddKey("÷", 3, 0, "operator", delegate { ChooseOperator("/"); });
+            AddKey("7", 0, 1, "number", delegate { EnterDigit("7"); });
+            AddKey("8", 1, 1, "number", delegate { EnterDigit("8"); });
+            AddKey("9", 2, 1, "number", delegate { EnterDigit("9"); });
+            AddKey("×", 3, 1, "operator", delegate { ChooseOperator("*"); });
+            AddKey("4", 0, 2, "number", delegate { EnterDigit("4"); });
+            AddKey("5", 1, 2, "number", delegate { EnterDigit("5"); });
+            AddKey("6", 2, 2, "number", delegate { EnterDigit("6"); });
+            AddKey("−", 3, 2, "operator", delegate { ChooseOperator("-"); });
+            AddKey("1", 0, 3, "number", delegate { EnterDigit("1"); });
+            AddKey("2", 1, 3, "number", delegate { EnterDigit("2"); });
+            AddKey("3", 2, 3, "number", delegate { EnterDigit("3"); });
+            AddKey("+", 3, 3, "operator", delegate { ChooseOperator("+"); });
+            AddKey("0", 0, 4, "number", delegate { EnterDigit("0"); });
+            keypad.Controls[keypad.Controls.Count - 1].Text = "0";
+            keypad.SetColumnSpan(keypad.Controls[keypad.Controls.Count - 1], 2);
+            AddKey(".", 2, 4, "number", AddDecimalPoint);
+            AddKey("=", 3, 4, "equals", CalculateResult);
+            root.Controls.Add(keypad, 0, 2);
+            ResumeLayout(true);
         }
-        decimal num, ans;
-        int count;
 
-
-
-
-        public void disable()
-        {
-            textBox1.Enabled = false;
-            button16.Show();
-            button20.Hide();
-
-            button1.Enabled = false;
-            button2.Enabled = false;
-            button3.Enabled = false;
-            button4.Enabled = false;
-            button5.Enabled = false;
-            button6.Enabled = false;
-            button7.Enabled = false;
-            button8.Enabled = false;
-            button9.Enabled = false;
-            button10.Enabled = false;
-            button11.Enabled = false;
-            button12.Enabled = false;
-            button13.Enabled = false;
-            button14.Enabled = false;
-            button15.Enabled = false;
-            button21.Enabled = false;
-            button17.Enabled = false;
-            button18.Enabled = false;
-            button19.Enabled = false;
-
-        }
-        public void enable()
-        {
-            textBox1.Enabled = true;
-            button16.Hide();
-            button20.Show();
-            button1.Enabled = true;
-            button2.Enabled = true;
-            button3.Enabled = true;
-            button4.Enabled = true;
-            button5.Enabled = true;
-            button6.Enabled = true;
-            button7.Enabled = true;
-            button8.Enabled = true;
-            button9.Enabled = true;
-            button10.Enabled = true;
-            button11.Enabled = true;
-            button12.Enabled = true;
-            button13.Enabled = true;
-            button14.Enabled = true;
-            button15.Enabled = true;
-            button21.Enabled = true;
-            button20.Enabled = true;
-            button18.Enabled = true; button19.Enabled = true;
-            button17.Enabled = true;
-
-        }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        private void button1_MouseHover(object sender, EventArgs e)
-        {
-            button1.BackColor = Color.Gold;
-        }
-
-        private void button1_MouseLeave(object sender, EventArgs e)
-        {
-            button1.BackColor = Color.White;
-
-        }
-
-        private void button2_MouseHover(object sender, EventArgs e)
-        {
-            button2.BackColor = Color.Gold;
-        }
-
-        private void button2_MouseLeave(object sender, EventArgs e)
-        {
-            button2.BackColor = Color.White;
-        }
-
-        private void button3_MouseHover(object sender, EventArgs e)
-        {
-            button3.BackColor = Color.Gold;
-        }
-
-        private void button3_MouseLeave(object sender, EventArgs e)
-        {
-            button3.BackColor = Color.White;
-        }
-
-        private void button4_MouseHover(object sender, EventArgs e)
-        {
-            button4.BackColor = Color.Gold;
-        }
-
-        private void button4_MouseLeave(object sender, EventArgs e)
-        {
-            button4.BackColor = Color.White;
-        }
-
-        private void button5_MouseHover(object sender, EventArgs e)
-        {
-            button5.BackColor = Color.Gold;
-        }
-
-        private void button5_MouseLeave(object sender, EventArgs e)
-        {
-            button5.BackColor = Color.White;
-        }
-
-        private void button6_MouseHover(object sender, EventArgs e)
-        {
-            button6.BackColor = Color.Gold;
-        }
-
-        private void button6_MouseLeave(object sender, EventArgs e)
-        {
-            button6.BackColor = Color.White;
-        }
-
-        private void button7_MouseHover(object sender, EventArgs e)
-        {
-            button7.BackColor = Color.Gold;
-        }
-
-        private void button7_MouseLeave(object sender, EventArgs e)
-        {
-            button7.BackColor = Color.White;
-        }
-
-        private void button8_MouseHover(object sender, EventArgs e)
-        {
-            button8.BackColor = Color.Gold;
-        }
-
-        private void button8_MouseLeave(object sender, EventArgs e)
-        {
-            button8.BackColor = Color.White;
-        }
-
-        private void button9_MouseHover(object sender, EventArgs e)
-        {
-            button9.BackColor = Color.Gold;
-        }
-
-        private void button9_MouseLeave(object sender, EventArgs e)
-        {
-            button9.BackColor = Color.White;
-        }
-
-        private void button10_MouseHover(object sender, EventArgs e)
-        {
-            button10.BackColor = Color.Gold;
-        }
-
-        private void button19_Click(object sender, EventArgs e)
-        {
-            textBox1.ForeColor = Color.Red;
-            if (textBox1.Text == "")
-                textBox1.Text = "0.";
-            if (textBox1.Text.IndexOf(".") < 0)
-                textBox1.Text += ".";
-            button11.Enabled = true;
-            button12.Enabled = true;
-            button13.Enabled = true;
-            button14.Enabled = true;
-            button15.Enabled = true;
-        }
-
-        private void button20_Click(object sender, EventArgs e)
-        {
-            disable();
-        }
-
-
-
-        private void button16_Click(object sender, EventArgs e)
-        {
-            enable();
-        }
-
-        private void button11_Click(object sender, EventArgs e)
-        {
-            num = decimal.Parse(textBox1.Text);
-            textBox1.Clear();
-            textBox1.Focus();
-            count = 1;
-            label1.Text = num.ToString() + "+"; button17.Enabled = false;
-            button11.Enabled = false;
-            button12.Enabled = false;
-            button13.Enabled = false;
-            button14.Enabled = false;
-            button15.Enabled = false;
-        }
-
-        private void button13_Click(object sender, EventArgs e)
-        {
-            num = decimal.Parse(textBox1.Text);
-            textBox1.Clear();
-            textBox1.Focus();
-            count = 2;
-            label1.Text = num.ToString() + "-"; button17.Enabled = false;
-            button11.Enabled = false;
-            button12.Enabled = false;
-            button13.Enabled = false;
-            button14.Enabled = false;
-            button15.Enabled = false;
-        }
-
-        private void button15_Click(object sender, EventArgs e)
-        {
-            num = decimal.Parse(textBox1.Text);
-            textBox1.Clear();
-            textBox1.Focus();
-            count = 3;
-            button11.Enabled = false;
-            button12.Enabled = false;
-            button13.Enabled = false;
-            button14.Enabled = false;
-            button15.Enabled = false;
-            label1.Text = num.ToString() + "*"; button17.Enabled = false;
-        }
-
-        private void button14_Click(object sender, EventArgs e)
-        {
-            num = decimal.Parse(textBox1.Text);
-            textBox1.Clear();
-            textBox1.Focus();
-            count = 4;
-            label1.Text = num.ToString() + "/"; button17.Enabled = false;
-            button11.Enabled = false;
-            button12.Enabled = false;
-            button13.Enabled = false;
-            button14.Enabled = false;
-            button15.Enabled = false;
-
-        }
-
-        private void button12_Click(object sender, EventArgs e)
-        {
-            compute();
-            label1.Text = "";
-          
-        }
-
-        private void button18_Click(object sender, EventArgs e)
-        {
-            textBox1.Text = ""; label1.Text = "";
-            button11.Enabled = true;
-            button12.Enabled = true;
-            button13.Enabled = true;
-            button14.Enabled = true;
-            button15.Enabled = true; button17.Enabled = true;
-        }
-
-        private void button17_Click_1(object sender, EventArgs e)
-        {
-          
-           
-            textBox1.Text = textBox1.Text.Remove(textBox1.TextLength - 1);
-            button11.Enabled = true;
-            button12.Enabled = true;
-            button13.Enabled = true;
-            button14.Enabled = true;
-            button15.Enabled = true;
-        }
-
-        private void button10_MouseLeave(object sender, EventArgs e)
-        {
-            button10.BackColor = Color.White;
-        }
-
-        private void button1_Click(object sender, EventArgs e)
-        {
-            textBox1.Text += 1; button17.Enabled = true;
-            button11.Enabled = true;
-            button12.Enabled = true;
-            button13.Enabled = true; textBox1.ForeColor = Color.Black;
-            button14.Enabled = true;
-            button15.Enabled = true;
-        }
-
-        private void button10_Click(object sender, EventArgs e)
-        {
-            textBox1.Text += 0; button17.Enabled = true;
-            button11.Enabled = true;
-            button12.Enabled = true;
-            button13.Enabled = true;
-            button14.Enabled = true;
-            button15.Enabled = true; textBox1.ForeColor = Color.Black;
-        }
-
-        private void button2_Click(object sender, EventArgs e)
-        {
-            button11.Enabled = true;
-            button12.Enabled = true;
-            button13.Enabled = true;
-            button14.Enabled = true;
-            button15.Enabled = true; textBox1.ForeColor = Color.Black;
-
-            textBox1.Text += 2; button17.Enabled = true;
-        }
-
-        private void button3_Click(object sender, EventArgs e)
-        {
-            textBox1.Text += 3; button17.Enabled = true;
-            button11.Enabled = true;
-            button12.Enabled = true; textBox1.ForeColor = Color.Black;
-            button13.Enabled = true;
-            button14.Enabled = true;
-            button15.Enabled = true;
-        }
-
-        private void button4_Click(object sender, EventArgs e)
-        {
-            textBox1.Text += 4; button17.Enabled = true;
-            button11.Enabled = true;
-            button12.Enabled = true;
-            button13.Enabled = true;
-            button14.Enabled = true; textBox1.ForeColor = Color.Black;
-            button15.Enabled = true;
-        }
-
-        private void button5_Click(object sender, EventArgs e)
-        {
-            textBox1.Text += 5; button17.Enabled = true;
-            button11.Enabled = true;
-            button12.Enabled = true;
-            button13.Enabled = true; textBox1.ForeColor = Color.Black;
-            button14.Enabled = true;
-            button15.Enabled = true;
-        }
-
-        private void button6_Click(object sender, EventArgs e)
-        {
-            textBox1.Text += 6; button17.Enabled = true;
-            button11.Enabled = true;
-            button12.Enabled = true; textBox1.ForeColor = Color.Black;
-            button13.Enabled = true;
-            button14.Enabled = true;
-            button15.Enabled = true;
-        }
-
-        private void button7_Click(object sender, EventArgs e)
-        {
-            textBox1.Text += 7; button17.Enabled = true;
-            button11.Enabled = true;
-            button12.Enabled = true;
-            button13.Enabled = true; textBox1.ForeColor = Color.Black;
-            button14.Enabled = true;
-            button15.Enabled = true;
-        }
-
-        private void button8_Click(object sender, EventArgs e)
-        {
-            textBox1.Text += 8; button17.Enabled = true;
-            button11.Enabled = true;
-            button12.Enabled = true;
-            button13.Enabled = true;
-            button14.Enabled = true; textBox1.ForeColor = Color.Black;
-            button15.Enabled = true;
-        }
-
-        private void button9_Click(object sender, EventArgs e)
-        {
-            textBox1.Text += 9; button17.Enabled = true;
-            button11.Enabled = true;
-            button12.Enabled = true;
-            button13.Enabled = true; textBox1.ForeColor = Color.Black;
-            button14.Enabled = true;
-            button15.Enabled = true;
-        }
-
-        private void Form1_Load(object sender, EventArgs e)
-        {
-
-        }
-
-        private void button12_MouseLeave(object sender, EventArgs e)
-        {
-            button12.BackColor = Color.White;
-        }
-
-        private void button12_MouseHover(object sender, EventArgs e)
-        {
-            button12.BackColor = Color.Violet;
-        }
-
-        private void button11_MouseHover(object sender, EventArgs e)
-        {
-            button11.BackColor = Color.Violet;
-        }
-
-        private void button13_MouseHover(object sender, EventArgs e)
-        {
-            button13.BackColor = Color.Violet;
-        }
-
-        private void button15_MouseLeave(object sender, EventArgs e)
-        {
-            button15.BackColor = Color.White;
-        }
-
-        private void button14_MouseHover(object sender, EventArgs e)
-        {
-            button14.BackColor = Color.Violet;
-        }
-
-        private void button21_MouseHover(object sender, EventArgs e)
-        {
-            button21.BackColor = Color.Violet;
-        }
-
-        private void button11_MouseLeave(object sender, EventArgs e)
-        {
-            button11.BackColor = Color.White;
-        }
-
-        private void button13_MouseLeave(object sender, EventArgs e)
-        {
-            button13.BackColor = Color.White;
-        }
-
-        private void button14_MouseLeave(object sender, EventArgs e)
-        {
-            button14.BackColor = Color.White;
-        }
-
-        private void button21_MouseLeave(object sender, EventArgs e)
-        {
-            button21.BackColor = Color.White;
-        }
-
-        private void button15_MouseMove(object sender, MouseEventArgs e)
-        {
-
-        }
-
-        private void button15_MouseHover(object sender, EventArgs e)
-        {
-            button15.BackColor = Color.Violet;
-        }
-
-        private void button17_MouseHover(object sender, EventArgs e)
-        {
-            button17.BackColor = Color.Wheat;
-        }
-
-        private void button17_MouseLeave(object sender, EventArgs e)
-        {
-            button17.BackColor = Color.White;
-        }
-
-        private void button18_MouseLeave(object sender, EventArgs e)
-        {
-            button18.BackColor = Color.White;
-        }
-
-        private void button18_MouseHover(object sender, EventArgs e)
-        {
-            button18.BackColor = Color.Azure;
-        }
-
-        private void button20_MouseLeave(object sender, EventArgs e)
-        {
-            button20.BackColor = Color.White;
-        }
-
-        private void button20_MouseMove(object sender, MouseEventArgs e)
-        {
-            button20.BackColor = Color.Red;
-        }
-
-        private void button16_MouseLeave(object sender, EventArgs e)
-        {
-            button16.BackColor = Color.White;
-        }
-
-        private void button16_MouseHover(object sender, EventArgs e)
+        private void AddKey(string text, int column, int row, string kind, Action action)
         {
-            button16.BackColor = Color.GreenYellow;
+            RoundButton button = new RoundButton(text, kind);
+            button.Dock = DockStyle.Fill;
+            button.Margin = new Padding(5);
+            button.Click += delegate { action(); };
+            keypad.Controls.Add(button, column, row);
         }
 
-        public void compute()
+        private void ApplyTheme()
         {
-            switch (count)
+            Color background = isDark ? darkBackground : lightBackground;
+            Color surface = isDark ? darkSurface : lightSurface;
+            Color foreground = isDark ? Color.FromArgb(239, 243, 238) : Color.FromArgb(34, 43, 42);
+            Color muted = isDark ? darkMuted : lightMuted;
+            BackColor = background;
+            if (brandLabel != null) brandLabel.ForeColor = foreground;
+            if (expressionLabel != null) expressionLabel.ForeColor = muted;
+            if (displayLabel != null) displayLabel.ForeColor = foreground;
+            if (themeButton != null)
             {
-                case 1:
-                    ans = num + decimal.Parse(textBox1.Text);
-                    textBox1.Text = ans.ToString();
-                    break;
+                themeButton.BackColor = surface;
+                themeButton.ForeColor = accent;
+                themeButton.Invalidate();
+            }
+            if (keypad != null)
+            {
+                foreach (Control control in keypad.Controls)
+                {
+                    RoundButton button = control as RoundButton;
+                    if (button != null)
+                    {
+                        button.SetPalette(isDark, accent);
+                        button.Invalidate();
+                    }
+                }
+            }
+            Invalidate(true);
+        }
 
-                case 2:
-                    ans = num - decimal.Parse(textBox1.Text);
-                    textBox1.Text = ans.ToString();
-                    break;
+        private void DisplayPanel_Paint(object sender, PaintEventArgs e)
+        {
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            Rectangle bounds = ((Control)sender).ClientRectangle;
+            bounds.Inflate(-1, -1);
+            using (GraphicsPath path = RoundedRectangle(bounds, 18))
+            using (SolidBrush brush = new SolidBrush(isDark ? darkSurface : lightSurface))
+                e.Graphics.FillPath(brush, path);
+        }
 
-                case 3:
-                    ans = num * decimal.Parse(textBox1.Text);
-                    textBox1.Text = ans.ToString();
-                    break;
+        private static GraphicsPath RoundedRectangle(Rectangle bounds, int radius)
+        {
+            int diameter = radius * 2;
+            GraphicsPath path = new GraphicsPath();
+            path.AddArc(bounds.X, bounds.Y, diameter, diameter, 180, 90);
+            path.AddArc(bounds.Right - diameter, bounds.Y, diameter, diameter, 270, 90);
+            path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
+            path.AddArc(bounds.X, bounds.Bottom - diameter, diameter, diameter, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
 
-                case 4:
-                    ans = num / decimal.Parse(textBox1.Text);
-                    textBox1.Text = ans.ToString();
-                    break;
+        private void EnterDigit(string digit)
+        {
+            if (currentEntry == "خطا") ClearAll();
+            if (startNewEntry)
+            {
+                currentEntry = digit;
+                startNewEntry = false;
+            }
+            else if (currentEntry.Length < 16)
+                currentEntry = currentEntry == "0" ? digit : currentEntry + digit;
+            UpdateDisplay();
+        }
 
-                default:
-                    break;
+        private void AddDecimalPoint()
+        {
+            if (currentEntry == "خطا") ClearAll();
+            if (startNewEntry)
+            {
+                currentEntry = "0.";
+                startNewEntry = false;
+            }
+            else if (currentEntry.IndexOf('.') < 0)
+                currentEntry += ".";
+            UpdateDisplay();
+        }
+
+        private void ChooseOperator(string operation)
+        {
+            decimal value;
+            if (!TryGetCurrentValue(out value)) return;
+            if (!string.IsNullOrEmpty(pendingOperator) && !startNewEntry)
+            {
+                if (!ApplyOperation(storedValue, value, pendingOperator, out storedValue)) return;
+                currentEntry = Format(storedValue);
+            }
+            else
+                storedValue = value;
+            pendingOperator = operation;
+            expressionLabel.Text = Format(storedValue) + "  " + DisplayOperator(operation);
+            startNewEntry = true;
+            UpdateDisplay();
+        }
+
+        private void CalculateResult()
+        {
+            decimal value;
+            if (string.IsNullOrEmpty(pendingOperator) || !TryGetCurrentValue(out value)) return;
+            decimal result;
+            string previousExpression = Format(storedValue) + " " + DisplayOperator(pendingOperator) + " " + Format(value) + "  =";
+            if (!ApplyOperation(storedValue, value, pendingOperator, out result)) return;
+            currentEntry = Format(result);
+            pendingOperator = string.Empty;
+            expressionLabel.Text = previousExpression;
+            startNewEntry = true;
+            UpdateDisplay();
+        }
+
+        private bool ApplyOperation(decimal left, decimal right, string operation, out decimal result)
+        {
+            result = 0;
+            try
+            {
+                switch (operation)
+                {
+                    case "+": result = left + right; break;
+                    case "-": result = left - right; break;
+                    case "*": result = left * right; break;
+                    case "/":
+                        if (right == 0)
+                        {
+                            ShowError("تقسیم بر صفر ممکن نیست");
+                            return false;
+                        }
+                        result = left / right;
+                        break;
+                }
+                return true;
+            }
+            catch (OverflowException)
+            {
+                ShowError("عدد خیلی بزرگ است");
+                return false;
+            }
+        }
+
+        private void ToggleSign()
+        {
+            decimal value;
+            if (!TryGetCurrentValue(out value) || value == 0) return;
+            currentEntry = Format(-value);
+            startNewEntry = false;
+            UpdateDisplay();
+        }
+
+        private void ApplyPercent()
+        {
+            decimal value;
+            if (!TryGetCurrentValue(out value)) return;
+            currentEntry = Format(value / 100m);
+            startNewEntry = false;
+            UpdateDisplay();
+        }
+
+        private void ClearAll()
+        {
+            currentEntry = "0";
+            storedValue = 0;
+            pendingOperator = string.Empty;
+            startNewEntry = true;
+            expressionLabel.Text = "یک محاسبه‌ی تازه";
+            UpdateDisplay();
+        }
+
+        private void Backspace()
+        {
+            if (startNewEntry || currentEntry == "خطا") return;
+            currentEntry = currentEntry.Length <= 1 || (currentEntry.Length == 2 && currentEntry[0] == '-')
+                ? "0" : currentEntry.Substring(0, currentEntry.Length - 1);
+            UpdateDisplay();
+        }
+
+        private bool TryGetCurrentValue(out decimal value)
+        {
+            return decimal.TryParse(currentEntry, NumberStyles.Number, CultureInfo.InvariantCulture, out value);
+        }
+
+        private static string Format(decimal value)
+        {
+            return value.ToString("0.############################", CultureInfo.InvariantCulture);
+        }
+
+        private static string DisplayOperator(string operation)
+        {
+            if (operation == "*") return "×";
+            if (operation == "/") return "÷";
+            if (operation == "-") return "−";
+            return operation;
+        }
+
+        private void ShowError(string message)
+        {
+            currentEntry = "خطا";
+            expressionLabel.Text = message;
+            pendingOperator = string.Empty;
+            startNewEntry = true;
+            UpdateDisplay();
+        }
+
+        private void UpdateDisplay()
+        {
+            if (displayLabel != null) displayLabel.Text = currentEntry;
+        }
+
+        private void Form1_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode >= Keys.D0 && e.KeyCode <= Keys.D9)
+                EnterDigit(((int)e.KeyCode - (int)Keys.D0).ToString(CultureInfo.InvariantCulture));
+            else if (e.KeyCode >= Keys.NumPad0 && e.KeyCode <= Keys.NumPad9)
+                EnterDigit(((int)e.KeyCode - (int)Keys.NumPad0).ToString(CultureInfo.InvariantCulture));
+            else if (e.KeyCode == Keys.Add || e.KeyCode == Keys.Oemplus && e.Shift) ChooseOperator("+");
+            else if (e.KeyCode == Keys.Subtract || e.KeyCode == Keys.OemMinus) ChooseOperator("-");
+            else if (e.KeyCode == Keys.Multiply) ChooseOperator("*");
+            else if (e.KeyCode == Keys.Divide || e.KeyCode == Keys.Oem2) ChooseOperator("/");
+            else if (e.KeyCode == Keys.Decimal || e.KeyCode == Keys.OemPeriod) AddDecimalPoint();
+            else if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Return) CalculateResult();
+            else if (e.KeyCode == Keys.Back) Backspace();
+            else if (e.KeyCode == Keys.Escape) ClearAll();
+            else return;
+            e.SuppressKeyPress = true;
+        }
+
+        private sealed class RoundButton : Button
+        {
+            private readonly string kind;
+            private bool dark = true;
+            private Color accentColor = Color.FromArgb(190, 245, 100);
+            private bool hovering;
+
+            public RoundButton(string text, string buttonKind)
+            {
+                Text = text;
+                kind = buttonKind;
+                FlatStyle = FlatStyle.Flat;
+                FlatAppearance.BorderSize = 0;
+                UseVisualStyleBackColor = false;
+                Font = new Font("Segoe UI", text == "=" ? 19F : 15F, FontStyle.Bold);
+                Cursor = Cursors.Hand;
+                SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
+                MouseEnter += delegate { hovering = true; Invalidate(); };
+                MouseLeave += delegate { hovering = false; Invalidate(); };
+                SetPalette(true, accentColor);
             }
 
+            public void SetPalette(bool darkMode, Color accent)
+            {
+                dark = darkMode;
+                accentColor = accent;
+                Invalidate();
+            }
 
+            protected override void OnPaint(PaintEventArgs e)
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                Rectangle bounds = ClientRectangle;
+                bounds.Inflate(-1, -1);
+                Color fill;
+                Color textColor;
+                if (kind == "equals")
+                {
+                    fill = accentColor;
+                    textColor = Color.FromArgb(25, 35, 29);
+                }
+                else if (kind == "operator")
+                {
+                    fill = dark ? Color.FromArgb(48, 62, 74) : Color.FromArgb(228, 231, 220);
+                    textColor = dark ? accentColor : Color.FromArgb(45, 80, 57);
+                }
+                else if (kind == "utility")
+                {
+                    fill = dark ? Color.FromArgb(43, 54, 65) : Color.FromArgb(232, 232, 222);
+                    textColor = dark ? Color.FromArgb(190, 203, 210) : Color.FromArgb(74, 83, 78);
+                }
+                else
+                {
+                    fill = dark ? Color.FromArgb(29, 39, 50) : Color.FromArgb(255, 255, 252);
+                    textColor = dark ? Color.FromArgb(239, 243, 238) : Color.FromArgb(34, 43, 42);
+                }
+                if (hovering && kind != "equals")
+                    fill = dark ? ControlPaint.Light(fill, 0.12F) : ControlPaint.Dark(fill, 0.04F);
+                using (GraphicsPath path = CreateRoundedPath(bounds, 13))
+                using (SolidBrush brush = new SolidBrush(fill))
+                    e.Graphics.FillPath(brush, path);
+                TextRenderer.DrawText(e.Graphics, Text, Font, bounds, textColor,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+            }
 
-
-        } 
+            private static GraphicsPath CreateRoundedPath(Rectangle bounds, int radius)
+            {
+                int diameter = radius * 2;
+                GraphicsPath path = new GraphicsPath();
+                path.AddArc(bounds.X, bounds.Y, diameter, diameter, 180, 90);
+                path.AddArc(bounds.Right - diameter, bounds.Y, diameter, diameter, 270, 90);
+                path.AddArc(bounds.Right - diameter, bounds.Bottom - diameter, diameter, diameter, 0, 90);
+                path.AddArc(bounds.X, bounds.Bottom - diameter, diameter, diameter, 90, 90);
+                path.CloseFigure();
+                return path;
+            }
         }
     }
-
+}
