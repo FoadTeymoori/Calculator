@@ -1,15 +1,15 @@
-
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:101820,50:263746,100:9BE564&height=220&section=header&text=LimeCalc&fontSize=60&fontColor=FFFFFF&fontAlignY=40&animation=fadeIn&desc=Minimal%20Desktop%20Calculator&descSize=20&descAlignY=65" width="100%" />
+<img src="https://capsule-render.vercel.app/api?type=transparent&height=280&section=header&text=Foad%20Teymoori&fontSize=95&fontColor=ffffff&fontAlignY=45&animation=twinkling&stroke=7B2FFF&strokeWidth=3&fontAlign=50&desc=Full%20Stack%20Developer%20%7C%20AI%20Engineer%20%7C%20Software%20Developer&descSize=20&descAlignY=68&descColor=C8B8FF&descAlign=50" width="100%"/>
 
 <br/>
 
-<h3>ماشین‌حساب دسکتاپ | ساده، سریع و مدرن</h3>
+<br/>
+
+<h3>ماشین‌حساب دسکتاپ </h3>
 
 <p>
-یک ماشین‌حساب سبک با رابط مینیمال، تم‌های تیره و روشن<br/>
-و تجربه‌ای روان برای محاسبات روزمره.
+
 </p>
 
 <br/>
@@ -24,17 +24,16 @@
 
 ---
 
-## `01` | Overview
+## `01` |  
 
-**LimeCalc** یک ماشین‌حساب دسکتاپ برای Windows است که با تمرکز بر سادگی، سرعت و تجربه کاربری طراحی شده است.
+**پروژه ما * یک ماشین‌حساب برای ویندوز است و صرفا جنبه اموزشی داره و چهار عمل اصلی رو انجام میده همراه با چند قابلیت جالب  
 
-با رابطی مینیمال، رنگ‌های سبز لیمویی و امکان انتخاب تم روشن یا تیره، محاسبات روزمره را در محیطی ساده و بدون حواس‌پرتی انجام دهید.
 
-> طراحی ساده، عملکرد سریع و امکانات ضروری؛ بدون پیچیدگی‌های اضافی.
 
+> 
 ---
 
-## `02` | Features
+## `02` |  
 
 | قابلیت | توضیحات |
 |:---|:---|
@@ -78,9 +77,7 @@
 
 ---
 
-## `05` | Requirements
-
-برای اجرا یا توسعه این پروژه به موارد زیر نیاز دارید:
+## `05` | پیش نیاز ها
 
 - **Operating System:** Windows 10 / Windows 11
 - **Framework:** .NET Framework 4.8
@@ -88,23 +85,16 @@
 
 ---
 
-## `06` | Run Locally
+## `06` | اجرای نرم افزار
 
-```bash
-git clone https://github.com/USERNAME/LimeCalc.git
-```
+
 
 1. پروژه را در Visual Studio باز کنید.
 2. از نصب بودن .NET Framework 4.8 اطمینان حاصل کنید.
 3. پروژه را Build کنید.
 4. برنامه را اجرا کنید.
 
----
 
-<div align="center">
-
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:9BE564,50:263746,100:101820&height=120&section=footer" width="100%" />
-
-<sub>Designed and developed with C# and Windows Forms.</sub>
-
-</div>
+<p align="center">
+  <img src="https://github.com/Daxxtropezz/daxxtropezz/blob/main/assets/images/divider.svg" alt="Divider" />
+</p>
